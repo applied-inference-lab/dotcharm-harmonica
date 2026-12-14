@@ -6,6 +6,23 @@ A **.NET 11** (`net11.0`) feature-for-feature port of [charmbracelet/harmonica](
 [![NuGet](https://img.shields.io/nuget/v/DotCharm.Harmonica.svg)](https://www.nuget.org/packages/DotCharm.Harmonica/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
+## Why Harmonica? (Context & Charm Ecosystem)
+
+At first glance, Harmonica can look like a small proof of concept (~200 lines of spring math and a lightweight projectile integrator), because it intentionally has **no** collision detection, rigid-body solver, or rendering layer. In [Charmbracelet's](https://charm.sh/) Go ecosystem, that minimalism is deliberate:
+
+- **Interruptible UI Motion**: Fixed-duration easing/tweening (e.g., "move from A to B in 300ms") breaks down when a user interrupts an animation mid-flight—if a progress bar target jumps or a user scrolls again, timer-based easing snaps or restarts. A damped harmonic spring only tracks `(position, velocity, target)`, preserving momentum and smoothly redirecting whenever the target changes.
+- **Closed-Form Stability**: Using Ryan Juckett's analytical spring-damper solution, `Spring.Update` is unconditionally stable at any frame rate and requires only a handful of floating-point operations with zero heap allocations.
+- **Role in the Charm Stack**: Harmonica is the zero-dependency physics primitive used under the hood by higher-level Charm libraries (such as **Bubbles** for animated progress bars and smooth UI transitions inside **Bubble Tea** apps).
+
+### The `DotCharm` Ecosystem Roadmap
+
+This repository is the starting point for porting the Charmbracelet stack to **.NET 11** under `applied-inference-lab`, built bottom-up along the dependency graph:
+
+1. **`DotCharm.Harmonica`** *(this repo)* — Damped springs & 2D/3D projectile kinematics (zero dependencies).
+2. **`DotCharm.Lipgloss`** *(planned)* — Terminal styling, borders, layout, and ANSI/TrueColor rendering.
+3. **`DotCharm.BubbleTea`** *(planned)* — Elm-architecture TUI runtime (`Init`, `Update`, `View`, commands/messages, input, synchronized rendering).
+4. **`DotCharm.Bubbles`** *(planned)* — Reusable TUI components (`Progress` powered by `DotCharm.Harmonica`, `Spinner`, `TextInput`, `Viewport`, `Table`, `List`).
+
 ## Features
 
 - **Spring Physics (`Spring`)**: Analytical damped harmonic oscillator (ported from Ryan Juckett's algorithm via Charmbracelet), supporting under-damped, critically-damped, and over-damped motion with precomputed coefficients and zero-allocation per-frame updates.
