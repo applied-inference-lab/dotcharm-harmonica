@@ -12,4 +12,5 @@ BenchmarkDotNet.Artifacts/
 
 # Reference upstream clone & temporary captures
 reference/
+.sonarqube/
 *.tmp

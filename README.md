@@ -91,6 +91,7 @@ Point pos = projectile.Update();
 dotnet run --project samples/SpringSample -c Release
 dotnet run --project samples/ProjectileSample -c Release
 dotnet run --project samples/ParticleFountainSample -c Release
+dotnet run --project samples/InterruptibleSpringSample -c Release
 ```
 
 ### Visual Parity (Go Original vs .NET 11 Port)
