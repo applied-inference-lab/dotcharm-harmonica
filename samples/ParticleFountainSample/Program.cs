@@ -34,8 +34,10 @@ try
         int width = Math.Clamp(Console.WindowWidth, 40, 120);
         int height = Math.Clamp(Console.WindowHeight - 2, 16, 40);
 
-        SpawnParticles(particles, rng, palette, width, height, fps, maxParticles, gravityScale);
-        UpdateParticles(particles, width, height, fps, gravityScale);
+        var config = new EmitterConfig(width, height, fps, maxParticles, gravityScale);
+
+        SpawnParticles(particles, rng, palette, config);
+        UpdateParticles(particles, config);
         RenderFrame(particles, width, height, frame++);
 
         WaitUntil(nextFrame);
@@ -62,21 +64,17 @@ static void SpawnParticles(
     List<Particle> particles,
     Random rng,
     string[] palette,
-    int width,
-    int height,
-    int fps,
-    int maxParticles,
-    double gravityScale)
+    EmitterConfig config)
 {
-    for (int s = 0; s < 2 && particles.Count < maxParticles; s++)
+    for (int s = 0; s < 2 && particles.Count < config.MaxParticles; s++)
     {
         double vx = (rng.NextDouble() - 0.5) * 28.0;
         double vy = -(18.0 + rng.NextDouble() * 14.0);
         var proj = new Projectile(
-            Harmonica.Fps(fps),
-            new Point(width / 2.0, height - 1.0),
+            Harmonica.Fps(config.Fps),
+            new Point(config.Width / 2.0, config.Height - 1.0),
             new Vector(vx, vy),
-            Harmonica.TerminalGravity * gravityScale);
+            Harmonica.TerminalGravity * config.GravityScale);
 
         char glyph = rng.Next(3) switch
         {
@@ -89,28 +87,28 @@ static void SpawnParticles(
     }
 }
 
-static void UpdateParticles(List<Particle> particles, int width, int height, int fps, double gravityScale)
+static void UpdateParticles(List<Particle> particles, EmitterConfig config)
 {
     for (int i = particles.Count - 1; i >= 0; i--)
     {
         Particle p = particles[i];
         Point pos = p.Projectile.Update();
 
-        if (!TryUpdateOrBounce(p, pos, width, height, fps, gravityScale))
+        if (!TryUpdateOrBounce(p, pos, config))
         {
             particles.RemoveAt(i);
         }
     }
 }
 
-static bool TryUpdateOrBounce(Particle p, Point pos, int width, int height, int fps, double gravityScale)
+static bool TryUpdateOrBounce(Particle p, Point pos, EmitterConfig config)
 {
-    if (pos.X < 0 || pos.X >= width)
+    if (pos.X < 0 || pos.X >= config.Width)
     {
         return false;
     }
 
-    if (pos.Y < height - 1 || p.Projectile.Velocity.Y <= 0)
+    if (pos.Y < config.Height - 1 || p.Projectile.Velocity.Y <= 0)
     {
         return true;
     }
@@ -122,10 +120,10 @@ static bool TryUpdateOrBounce(Particle p, Point pos, int width, int height, int 
 
     Vector v = p.Projectile.Velocity;
     p.Projectile = new Projectile(
-        Harmonica.Fps(fps),
-        new Point(pos.X, height - 1.0),
+        Harmonica.Fps(config.Fps),
+        new Point(pos.X, config.Height - 1.0),
         new Vector(v.X * 0.85, -v.Y * 0.55),
-        Harmonica.TerminalGravity * gravityScale);
+        Harmonica.TerminalGravity * config.GravityScale);
     p.Bounced = true;
     return true;
 }
